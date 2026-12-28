@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 class MainViewModel(
-    private val recommendationEngine: RecommendationEngine
+    private val recommendationEngine: RecommendationEngine = RecommendationEngine()
 ): ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState = _uiState.asStateFlow()

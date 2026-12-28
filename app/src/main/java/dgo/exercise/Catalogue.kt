@@ -16,6 +16,8 @@ data class Clip(
     val spoiler: Boolean = false
 )
 
+val Clip.left get() = minutes - watched
+
 // heat = popularity on a scale of 0 to 100. ne = Nepali, en = English.
 val catalogue = listOf(
     Clip("A", "Breaking the high press", "press", "ne", "tactics", 11, 0, 74, R.raw.clip_a),
