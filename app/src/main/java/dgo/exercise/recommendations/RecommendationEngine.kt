@@ -6,7 +6,7 @@ import dgo.exercise.utils.LanguagePreference
 import dgo.exercise.utils.TimeBudget
 
 
-data class Pick(val clip: Clip, val minutesLeft: Int, val reason: String)
+//data class Pick(val clip: Clip, val minutesLeft: Int, val reason: String)
 class RecommendationEngine {
     fun recommend(
         languagePreference: LanguagePreference = LanguagePreference.NEPALI,
@@ -15,7 +15,7 @@ class RecommendationEngine {
         interest: String? = null,
         isPremium: Boolean = false,
         includeSpoiler: Boolean = false
-): List<Pick>{
+): List<Clip>{
     val ranked = catalogue
         .filter {
             (isPremium ||!it.plusOnly) &&
@@ -37,9 +37,7 @@ class RecommendationEngine {
             .filter { it.story != long?.story }
             .distinctBy { it.story }
             .take(if (budget == TimeBudget.TWELVE) 2 else 3)
-        return (listOfNotNull(long) + short).map {
-            Pick(it, it.left, reason(it, languagePreference, interest))
-        }
+        return listOfNotNull(long) + short
     }
 
     private fun reason(c: Clip, language: LanguagePreference, interest: String?) = when {
