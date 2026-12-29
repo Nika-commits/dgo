@@ -1,24 +1,34 @@
 package dgo.exercise
 
+import dgo.exercise.recommendations.Pick
 import dgo.exercise.recommendations.RecommendationEngine
+import dgo.exercise.state.PreviewStatus
 import dgo.exercise.utils.TimeBudget
 
-// This is placeholder behaviour. You are free to change these interfaces.
-@Suppress("UNUSED_PARAMETER")
-fun picks(input: List<Clip>, budget: TimeBudget): List<Clip> = RecommendationEngine()
-    .recommend(
+fun picks(input: List<Clip>, budget: Int): List<Pick> =
+    RecommendationEngine().recommend(
         catalogue = input,
-        budget = budget
+        budget = TimeBudget.entries.first { it.duration == budget }
     )
 
 class PreviewController(private val gate: PreviewGate) {
-    fun select(clip: Clip, slow: Boolean, fail: Boolean, report: (String) -> Unit) {
-        report("Checking " + clip.id)
+    private var latestRequest = 0
+
+    fun select(clip: Clip, slow: Boolean, fail: Boolean, report: (PreviewStatus) -> Unit) {
+        val request = ++latestRequest
+        report(PreviewStatus.Checking(clip))
         gate.request(clip, slow, fail) { result ->
-            report(result.fold(
-                onSuccess = { "Ready for " + it.id + " / " + it.title },
-                onFailure = { "Could not load " + clip.id }
-            ))
+            if (request != latestRequest) return@request
+            report(
+                result.fold(
+                    onSuccess = { PreviewStatus.Ready(it) },
+                    onFailure = { PreviewStatus.Failed(clip) }
+                )
+            )
         }
+    }
+
+    fun cancel() {
+        latestRequest++
     }
 }
