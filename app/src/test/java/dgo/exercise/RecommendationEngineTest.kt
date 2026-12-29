@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 
 class RecommendationEngineTest {
 
@@ -19,10 +20,11 @@ class RecommendationEngineTest {
             budget = TimeBudget.TWELVE
         )
 
-        // K (ne, watched, 6m left) as long + C (ne, watched, 4m left) & E (ne, 3m left) as quick
-        assertEquals(listOf("K", "C", "E"), result.map { it.id })
-        assertTrue(result.all { it.left in 1..12 })
-        assertEquals(result.size, result.map { it.story }.distinct().size)
+        // A (Nepali, tactics, 11m left) as long + C (4m left) & E (3m left) as quick
+        assertEquals(listOf("A", "C", "E"), result.map { it.clip.id })
+        assertTrue(result.all { it.minutesLeft in 1..12 })
+        assertEquals(result.size, result.map { it.clip.story }.distinct().size)
+        assertTrue(result.first().reason.isNotBlank())
     }
 
     @Test
@@ -33,8 +35,8 @@ class RecommendationEngineTest {
         )
 
         // C (17m total, 13m watched -> 4m left) must fit the 4-minute budget
-        assertEquals(listOf("C", "E", "F"), result.map { it.id })
-        assertTrue(result.all { it.left in 1..4 })
+        assertEquals(listOf("C", "E", "F"), result.map { it.clip.id })
+        assertTrue(result.all { it.minutesLeft in 1..4 })
     }
 
     @Test
@@ -43,7 +45,7 @@ class RecommendationEngineTest {
             catalogue = catalogue,
             budget = TimeBudget.TWELVE
         )
-        val ids = result.map { it.id }
+        val ids = result.map { it.clip.id }
 
         assertFalse("Over-budget clip G (13m) should be excluded", "G" in ids)
         assertFalse("Plus-only clip H should be excluded", "H" in ids)
@@ -59,7 +61,8 @@ class RecommendationEngineTest {
             isPremium = true
         )
 
-        assertEquals(listOf("C", "H", "E"), result.map { it.id })
+        // H (Nepali, tactics) ranks ahead of C (Nepali, watched)
+        assertEquals(listOf("H", "C", "E"), result.map { it.clip.id })
     }
 
     @Test
@@ -70,7 +73,7 @@ class RecommendationEngineTest {
             includeSpoiler = true
         )
 
-        assertEquals(listOf("C", "I", "E"), result.map { it.id })
+        assertEquals(listOf("C", "I", "E"), result.map { it.clip.id })
     }
 
     @Test
@@ -81,8 +84,8 @@ class RecommendationEngineTest {
             budget = TimeBudget.FOUR
         )
 
-        assertEquals(listOf("B", "M", "N"), result.map { it.id })
-        assertTrue(result.all { it.language == "en" })
+        assertEquals(listOf("B", "M", "N"), result.map { it.clip.id })
+        assertTrue(result.all { it.clip.language == "en" })
     }
 
     @Test
@@ -93,8 +96,8 @@ class RecommendationEngineTest {
             interest = "fans"
         )
 
-        // E (ne, topic = fans) moves ahead of C (ne, watched > 0, topic = profile)
-        assertEquals(listOf("E", "C", "F"), result.map { it.id })
+        // E (Nepali, topic = fans) moves ahead of C (Nepali, watched > 0, topic = profile)
+        assertEquals(listOf("E", "C", "F"), result.map { it.clip.id })
     }
 
     @Test
@@ -113,8 +116,20 @@ class RecommendationEngineTest {
         )
 
         // Long picks "1" (press), so "2" (press) is skipped; "4" (crowd) is deduped behind "3"
-        assertEquals(listOf("1", "3", "5"), result.map { it.id })
-        assertEquals(result.size, result.map { it.story }.distinct().size)
+        assertEquals(listOf("1", "3", "5"), result.map { it.clip.id })
+        assertEquals(result.size, result.map { it.clip.story }.distinct().size)
+    }
+
+    @Test
+    fun `shuffled catalogue produces the exact same recommendations`() {
+        val expected = engine.recommend(catalogue = catalogue, budget = TimeBudget.TWELVE)
+            .map { it.clip.id }
+        val shuffled = engine.recommend(
+            catalogue = catalogue.shuffled(Random(42)),
+            budget = TimeBudget.TWELVE
+        ).map { it.clip.id }
+
+        assertEquals(expected, shuffled)
     }
 
     @Test

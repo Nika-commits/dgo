@@ -30,9 +30,6 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.compose.ContentFrame
 import androidx.media3.ui.compose.material3.buttons.MuteButton
 import androidx.media3.ui.compose.material3.buttons.PlayPauseButton
-import androidx.media3.ui.compose.material3.buttons.SeekBackButton
-import androidx.media3.ui.compose.material3.buttons.SeekForwardButton
-import androidx.media3.ui.compose.material3.indicator.PositionAndDurationText
 import androidx.media3.ui.compose.material3.indicator.ProgressSlider
 import dgo.exercise.Clip
 import dgo.exercise.state.PreviewStatus
@@ -198,12 +195,6 @@ fun VideoPlayer(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.8f)
-                    ) {
-                        SeekBackButton(player = player)
-                    }
 
                     Surface(
                         shape = RoundedCornerShape(20.dp),
@@ -214,14 +205,8 @@ fun VideoPlayer(
                             modifier = Modifier.size(56.dp)
                         )
                     }
-
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.8f)
-                    ) {
-                        SeekForwardButton(player = player)
                     }
-                }
+
 
                 // Bottom bar: Scrubbable ProgressSlider + Position/Duration
                 Column(
@@ -233,16 +218,15 @@ fun VideoPlayer(
                         player = player,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    CompositionLocalProvider(LocalContentColor provides Color.White) {
-                        PositionAndDurationText(player = player)
-                    }
+//                    CompositionLocalProvider(LocalContentColor provides Color.White) {
+//                        PositionAndDurationText(player = player)
+//                    }
                 }
             }
         }
     }
 }
 
-@kotlin.OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Preview
 @Composable
 private fun VideoPlayerPreview() {
